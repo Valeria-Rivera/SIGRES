@@ -1,0 +1,205 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SIGRES | Acceso</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #102b4e, #2879bd);
+            padding: 20px;
+        }
+
+        .contenedor-login {
+            background: white;
+            width: 100%;
+            max-width: 410px;
+            padding: 40px 32px;
+            border-radius: 16px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .logo {
+            width: 65px;
+            height: 65px;
+            margin: 0 auto 15px;
+            background: #19395f;
+            color: white;
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        h1 {
+            color: #19395f;
+            font-size: 29px;
+            margin-bottom: 7px;
+        }
+
+        .subtitulo {
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            color: #19395f;
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .descripcion {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            text-align: left;
+            color: #19395f;
+            font-weight: bold;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 22px;
+            text-align: center;
+            letter-spacing: 8px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #2879bd;
+            box-shadow: 0 0 0 3px rgba(40,121,189,0.12);
+        }
+
+        button {
+            width: 100%;
+            margin-top: 20px;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background: #19395f;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #2879bd;
+        }
+
+        .mensaje-error {
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 11px;
+            border-radius: 7px;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
+        .mensaje-salida {
+            background: #dcfce7;
+            color: #166534;
+            padding: 11px;
+            border-radius: 7px;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
+        .pie {
+            margin-top: 28px;
+            color: #94a3b8;
+            font-size: 11px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="contenedor-login">
+
+        <div class="logo">S</div>
+
+        <h1>SIGRES</h1>
+
+        <p class="subtitulo">
+            Sistema de Gestión, Registro y Seguimiento
+        </p>
+
+        <h2>Acceso al sistema</h2>
+
+        <p class="descripcion">
+            Ingresá el código numérico autorizado para continuar.
+        </p>
+
+        <div th:if="${param.error}" class="mensaje-error">
+            Código incorrecto. Intentá nuevamente.
+        </div>
+
+        <div th:if="${param.logout}" class="mensaje-salida">
+            Cerraste sesión correctamente.
+        </div>
+
+        <form th:action="@{/login}" method="post">
+
+            <!-- USUARIO COMPARTIDO -->
+            <input type="hidden" name="username" value="SIGRES">
+
+            <label for="codigo">Código de acceso</label>
+
+            <input
+                type="password"
+                id="codigo"
+                name="password"
+                inputmode="numeric"
+                pattern="[0-9]{6}"
+                maxlength="6"
+                minlength="6"
+                placeholder="••••••"
+                autocomplete="current-password"
+                required
+                autofocus>
+
+            <button type="submit">
+                Ingresar a SIGRES
+            </button>
+
+        </form>
+
+        <p class="pie">
+            Acceso exclusivo para personal autorizado.
+            <br>
+            SIGRES © 2026
+        </p>
+
+    </div>
+
+</body>
+</html>

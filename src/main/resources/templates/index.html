@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SIGRES | Gestión de Préstamos</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+    <style>
+        .acciones-qr,
+        .acciones-prestamo {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            min-width: 125px;
+        }
+
+        .boton-qr {
+            border: none;
+            border-radius: 7px;
+            padding: 9px 10px;
+            color: white;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            text-align: center;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .boton-descargar { background: #2457D6; }
+        .boton-whatsapp { background: #16845B; }
+        .boton-imprimir { background: #718096; }
+        .boton-editar { background: #2457D6; }
+        .boton-estado { background: #C18A19; }
+        .boton-observacion { background: #2457D6; }
+
+        .boton-qr:hover {
+            opacity: 0.85;
+            transform: translateY(-1px);
+        }
+
+        .celda-qr img {
+            display: block;
+            margin: auto;
+        }
+
+        .celda-qr small {
+            display: block;
+            text-align: center;
+            margin-top: 5px;
+        }
+
+        .boton-excel {
+            display: inline-block;
+            background: #2457D6;
+            color: white;
+            padding: 12px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .boton-excel:hover {
+            background: #1B46AE;
+            opacity: 0.95;
+        }
+
+        .filtros-busqueda {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filtros-busqueda .buscador {
+            min-width: 220px;
+        }
+
+        .filtro-estado {
+            padding: 12px;
+            border: 1px solid #DCE5F1;
+            border-radius: 8px;
+            background: #FFFFFF;
+            color: #101C36;
+            min-width: 190px;
+            cursor: pointer;
+        }
+
+        .resultado-busqueda {
+            margin-top: 12px;
+            color: #718096;
+            font-size: 13px;
+        }
+
+        /* OBSERVACIONES */
+        .observacion-registrada {
+            background: #EAF5FF;
+            border: 1px solid #B9DDF5;
+            color: #26364D;
+            border-radius: 7px;
+            padding: 9px;
+            margin-bottom: 7px;
+            font-size: 12px;
+            white-space: pre-line;
+            min-width: 170px;
+            max-width: 250px;
+            overflow-wrap: anywhere;
+        }
+
+        .sin-observacion {
+            color: #718096;
+            font-size: 12px;
+        }
+
+        .modal-observacion {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            inset: 0;
+            background: rgba(16, 28, 54, 0.75);
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .contenido-observacion {
+            background: #FFFFFF;
+            width: 100%;
+            max-width: 480px;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 10px 35px rgba(16, 28, 54, 0.2);
+            position: relative;
+        }
+
+        .contenido-observacion h2 {
+            color: #101C36;
+            margin-bottom: 8px;
+        }
+
+        .contenido-observacion p {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 18px;
+        }
+
+        .contenido-observacion label {
+            display: block;
+            margin: 13px 0 6px;
+            color: #101C36;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .contenido-observacion select,
+        .contenido-observacion textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #DCE5F1;
+            border-radius: 7px;
+            font-family: Arial, sans-serif;
+            box-sizing: border-box;
+        }
+
+        .contenido-observacion select:focus,
+        .contenido-observacion textarea:focus {
+            outline: none;
+            border-color: #42B9EF;
+            box-shadow: 0 0 0 3px rgba(66, 185, 239, 0.15);
+        }
+
+        .contenido-observacion textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .botones-observacion {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .guardar-observacion,
+        .cancelar-observacion {
+            border: none;
+            border-radius: 7px;
+            padding: 12px;
+            color: white;
+            cursor: pointer;
+            flex: 1;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .guardar-observacion {
+            background: #2457D6;
+        }
+
+        .guardar-observacion:hover {
+            background: #1B46AE;
+        }
+
+        .cancelar-observacion {
+            background: #718096;
+        }
+
+        .cancelar-observacion:hover {
+            background: #56657A;
+        }
+
+        .cerrar-observacion {
+            position: absolute;
+            right: 15px;
+            top: 10px;
+            border: none;
+            background: none;
+            font-size: 25px;
+            color: #718096;
+            cursor: pointer;
+        }
+
+        /* CERRAR SESION */
+        .form-cerrar-sesion {
+            margin: 0;
+        }
+
+        .boton-cerrar-sesion {
+            background: #2457D6;
+            color: white;
+            border: none;
+            padding: 9px 14px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+            transition: 0.2s;
+        }
+
+        .boton-cerrar-sesion:hover {
+            background: #1B46AE;
+        }
+
+        .usuario {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 700px) {
+            .filtros-busqueda {
+                width: 100%;
+            }
+
+            .filtros-busqueda .buscador,
+            .filtro-estado {
+                width: 100%;
+                min-width: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ENCABEZADO -->
+    <header class="encabezado">
+
+        <div class="marca">
+            <div class="logo">S</div>
+
+            <div>
+                <h1>SIGRES</h1>
+                <p>Sistema de Gestión, Registro y Seguimiento</p>
+            </div>
+        </div>
+
+        <div class="usuario">
+            <span>Panel institucional</span>
+
+            <form th:action="@{/logout}" method="post" class="form-cerrar-sesion">
+                <button type="submit" class="boton-cerrar-sesion">
+                    🔒 Cerrar sesión
+                </button>
+            </form>
+        </div>
+
+    </header>
+
+    <main class="contenedor">
+
+        <!-- BIENVENIDA -->
+        <section class="bienvenida">
+
+            <div>
+                <h2>Registro de préstamos</h2>
+                <p>Administrá los elementos prestados a docentes y estudiantes.</p>
+            </div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+
+                <a th:href="@{/escaner}"
+                   class="boton-principal"
+                   style="text-decoration:none;">
+                    📷 Escanear QR
+                </a>
+
+                <button class="boton-principal"
+                        type="button"
+                        id="btnNuevoPrestamo">
+                    + Nuevo préstamo
+                </button>
+
+                <a th:href="@{/exportar-excel}"
+                   class="boton-excel">
+                    📊 Exportar a Excel
+                </a>
+
+            </div>
+
+        </section>
+
+        <!-- RESUMEN -->
+        <section class="resumen">
+
+            <div class="tarjeta">
+                <span>Total de préstamos</span>
+                <strong th:text="${totalPrestamos}">0</strong>
+            </div>
+
+            <div class="tarjeta pendiente">
+                <span>Préstamos pendientes</span>
+                <strong th:text="${prestamosPendientes}">0</strong>
+            </div>
+
+            <div class="tarjeta entregado">
+                <span>Devoluciones realizadas</span>
+                <strong th:text="${devolucionesRealizadas}">0</strong>
+            </div>
+
+        </section>
+
+        <!-- LISTADO -->
+        <section class="panel-registros">
+
+            <div class="barra-registros">
+
+                <div>
+                    <h3>Listado de préstamos</h3>
+                    <p>Consultá y controlá los registros institucionales.</p>
+                </div>
+
+                <div class="filtros-busqueda">
+
+                    <input type="search"
+                           class="buscador"
+                           id="buscador"
+                           placeholder="Buscar por nombre o elemento..."
+                           aria-label="Buscar préstamos">
+
+                    <select id="filtroEstado"
+                            class="filtro-estado"
+                            aria-label="Filtrar por estado">
+
+                        <option value="TODOS">Todos los préstamos</option>
+                        <option value="PENDIENTE">Solo pendientes</option>
+                        <option value="DEVUELTO">Solo devueltos</option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <p id="resultadoBusqueda" class="resultado-busqueda"></p>
+
+            <div class="tabla-contenedor">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Nombre y apellido</th>
+                            <th>Entregado a</th>
+                            <th>Fecha préstamo</th>
+                            <th>Elemento/s</th>
+                            <th>Estado</th>
+                            <th>Fecha devolución</th>
+                            <th>Observaciones</th>
+                            <th>Código QR</th>
+                            <th>Comprobante</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tablaPrestamos">
+
+                        <tr th:if="${#lists.isEmpty(prestamos)}">
+                            <td colspan="10" class="sin-registros">
+                                Todavía no hay préstamos registrados.
+                            </td>
+                        </tr>
+
+                        <tr th:each="p : ${prestamos}"
+                            class="fila-prestamo">
+
+                            <td th:text="${p.nombreApellido}"></td>
+
+                            <td th:text="${p.tipoDestinatario}"></td>
+
+                            <td th:text="${p.fechaPrestamo}"></td>
+
+                            <td th:text="${p.elementos}"></td>
+
+                            <td>
+                                <span
+                                    th:text="${p.estado}"
+                                    th:class="${p.estado == 'DEVUELTO' ? 'estado-devuelto' : 'estado-pendiente'}">
+                                </span>
+                            </td>
+
+                            <td th:text="${p.fechaDevolucion != null ? p.fechaDevolucion : '-'}"></td>
+
+                            <!-- OBSERVACIONES REGISTRADAS -->
+                            <td>
+
+                                <div th:if="${p.incidencia != null and !#strings.isEmpty(p.incidencia)}"
+                                     class="observacion-registrada"
+                                     th:text="${p.incidencia}">
+                                </div>
+
+                                <span th:if="${p.incidencia == null or #strings.isEmpty(p.incidencia)}"
+                                      class="sin-observacion">
+                                    Sin observaciones
+                                </span>
+
+                            </td>
+
+                            <!-- CODIGO QR -->
+                            <td class="celda-qr">
+
+                                <img
+                                    th:src="${'data:image/png;base64,' + codigosQR[p.id]}"
+                                    th:alt="${'QR SIGRES-' + p.id}"
+                                    width="100"
+                                    height="100">
+
+                                <small th:text="${'SIGRES-' + p.id}"></small>
+
+                            </td>
+
+                            <!-- COMPROBANTE -->
+                            <td>
+
+                                <div class="acciones-qr">
+
+                                    <button
+                                        type="button"
+                                        class="boton-qr boton-descargar"
+                                        th:attr="
+                                            data-qr=${codigosQR[p.id]},
+                                            data-codigo=${'SIGRES-' + p.id}"
+                                        onclick="descargarQR(this)">
+                                        ⬇ Descargar QR
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        class="boton-qr boton-whatsapp"
+                                        th:attr="
+                                            data-qr=${codigosQR[p.id]},
+                                            data-nombre=${p.nombreApellido},
+                                            data-elementos=${p.elementos},
+                                            data-fecha=${p.fechaPrestamo},
+                                            data-codigo=${'SIGRES-' + p.id}"
+                                        onclick="compartirWhatsApp(this)">
+                                        WhatsApp
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        class="boton-qr boton-imprimir"
+                                        th:attr="
+                                            data-qr=${codigosQR[p.id]},
+                                            data-nombre=${p.nombreApellido},
+                                            data-elementos=${p.elementos},
+                                            data-fecha=${p.fechaPrestamo},
+                                            data-codigo=${'SIGRES-' + p.id}"
+                                        onclick="imprimirComprobante(this)">
+                                        🖨 Imprimir
+                                    </button>
+
+                                </div>
+
+                            </td>
+
+                            <!-- ACCIONES -->
+                            <td>
+
+                                <div class="acciones-prestamo">
+
+                                    <a
+                                        th:href="@{/editar/{id}(id=${p.id})}"
+                                        class="boton-qr boton-editar">
+                                        ✏️ Editar
+                                    </a>
+
+                                    <form
+                                        th:action="@{/cambiar-estado/{id}(id=${p.id})}"
+                                        method="post"
+                                        onsubmit="return confirm('¿Confirmás el cambio de estado de este préstamo?');">
+
+                                        <button
+                                            type="submit"
+                                            class="boton-qr boton-estado"
+                                            th:text="${p.estado == 'PENDIENTE'
+                                                ? 'Marcar como devuelto'
+                                                : 'Volver a pendiente'}">
+                                        </button>
+
+                                    </form>
+
+                                    <!-- ABRIR FORMULARIO DE OBSERVACION -->
+                                    <button
+                                        type="button"
+                                        class="boton-qr boton-observacion"
+                                        th:attr="
+                                            data-id=${p.id},
+                                            data-nombre=${p.nombreApellido},
+                                            data-elementos=${p.elementos}"
+                                        onclick="abrirObservacion(this)">
+                                        Registrar observación
+                                    </button>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <footer>
+            SIGRES © 2026 - Sistema de Gestión, Registro y Seguimiento
+        </footer>
+
+    </main>
+        <!-- VENTANA DE REGISTRO POR VOZ -->
+    <div id="modalPrestamo" class="modal-voz">
+
+        <div class="contenido-modal">
+
+            <button type="button"
+                    id="cerrarModal"
+                    class="cerrar-modal">
+                &times;
+            </button>
+
+            <h2>Nuevo préstamo</h2>
+
+            <p>Registrá los datos utilizando tu voz.</p>
+
+            <div class="opciones-voz">
+
+                <button type="button" id="modoRapido">
+                    🎙️ Registro rápido
+                </button>
+
+                <button type="button" id="modoGuiado">
+                    🗣️ Registro guiado
+                </button>
+
+            </div>
+
+            <div class="panel-microfono">
+
+                <div class="microfono">🎤</div>
+
+                <h3 id="mensajeVoz">
+                    Elegí una modalidad para comenzar
+                </h3>
+
+                <button type="button" id="btnEscuchar">
+                    Comenzar a hablar
+                </button>
+
+                <p id="textoReconocido"></p>
+
+            </div>
+
+            <form
+                th:action="@{/guardar-prestamo}"
+                method="post"
+                id="formPrestamo">
+
+                <label for="nombreApellido">
+                    Nombre y apellido
+                </label>
+
+                <input type="text"
+                       name="nombreApellido"
+                       id="nombreApellido"
+                       required>
+
+                <label for="tipoDestinatario">
+                    Destinatario
+                </label>
+
+                <select name="tipoDestinatario"
+                        id="tipoDestinatario"
+                        required>
+
+                    <option value="">Seleccionar</option>
+                    <option value="Estudiante">Estudiante</option>
+                    <option value="Docente">Docente</option>
+
+                </select>
+
+                <label for="fechaPrestamo">
+                    Fecha del préstamo
+                </label>
+
+                <input type="date"
+                       name="fechaPrestamo"
+                       id="fechaPrestamo"
+                       required>
+
+                <label>
+                    Elementos disponibles
+                </label>
+
+                <div class="lista-elementos">
+                    <div class="item-elemento" th:each="e : ${listaElementos}">
+                        <span class="nombre-elemento" th:text="${e.nombre}"></span>
+                        <span class="stock-elemento"
+                              th:text="'Disponibles: ' + ${e.cantidad}"></span>
+                        <div class="selector-cantidad">
+                            <button type="button" class="menos">−</button>
+                            <input type="number" value="0" min="0"
+                                   th:max="${e.cantidad}"
+                                   th:attr="data-nombre=${e.nombre}"
+                                   class="cant-elemento">
+                            <button type="button" class="mas">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <label for="elementos">
+                    Elementos seleccionados (podés editarlos)
+                </label>
+
+                <textarea
+                    name="elementos"
+                    id="elementos"
+                    placeholder="Ejemplo: proyector y notebook"
+                    required></textarea>
+
+                <div class="acciones-modal">
+
+                    <button type="submit"
+                            class="guardar-prestamo">
+                        Confirmar y guardar
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- VENTANA PARA REGISTRAR OBSERVACIONES -->
+    <div id="modalObservacion" class="modal-observacion">
+
+        <div class="contenido-observacion">
+
+            <button type="button"
+                    class="cerrar-observacion"
+                    onclick="cerrarObservacion()">
+                &times;
+            </button>
+
+            <h2>Registrar observación</h2>
+
+            <p id="datosPrestamoObservacion">
+                Registrá lo ocurrido con el elemento prestado.
+            </p>
+
+            <form id="formObservacion" method="post">
+
+                <label for="tipoObservacion">
+                    Tipo de observación
+                </label>
+
+                <select
+                    name="tipoObservacion"
+                    id="tipoObservacion"
+                    required>
+
+                    <option value="">Seleccionar tipo</option>
+                    <option value="Elemento perdido">Elemento perdido</option>
+                    <option value="Elemento roto">Elemento roto</option>
+                    <option value="Devuelto dañado">Devuelto dañado</option>
+                    <option value="Otro">Otro</option>
+
+                </select>
+
+                <label for="descripcionObservacion">
+                    Descripción de lo ocurrido
+                </label>
+
+                <textarea
+                    name="descripcion"
+                    id="descripcionObservacion"
+                    maxlength="900"
+                    placeholder="Describí qué ocurrió con el elemento..."
+                    required></textarea>
+
+                <small style="color:#718096;">
+                    Máximo 900 caracteres. Se conservarán las observaciones anteriores.
+                </small>
+
+                <div class="botones-observacion">
+
+                    <button type="button"
+                            class="cancelar-observacion"
+                            onclick="cerrarObservacion()">
+                        Cancelar
+                    </button>
+
+                    <button type="submit"
+                            class="guardar-observacion">
+                        Guardar observación
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <script>
+        // Arma el texto del campo "elementos" a partir de las cantidades elegidas
+        (function () {
+            const campo = document.getElementById("elementos");
+            const inputs = document.querySelectorAll(".cant-elemento");
+
+            function actualizar() {
+                const partes = [];
+                inputs.forEach(i => {
+                    const max = parseInt(i.max, 10);
+                    let v = parseInt(i.value, 10) || 0;
+                    if (v < 0) v = 0;
+                    if (v > max) v = max;
+                    i.value = v;
+                    if (v > 0) partes.push(v + " x " + i.dataset.nombre);
+                });
+                campo.value = partes.join(", ");
+            }
+
+            document.querySelectorAll(".item-elemento").forEach(item => {
+                const input = item.querySelector(".cant-elemento");
+                item.querySelector(".mas").addEventListener("click", () => {
+                    input.value = (parseInt(input.value, 10) || 0) + 1;
+                    actualizar();
+                });
+                item.querySelector(".menos").addEventListener("click", () => {
+                    input.value = (parseInt(input.value, 10) || 0) - 1;
+                    actualizar();
+                });
+                input.addEventListener("input", actualizar);
+            });
+        })();
+    </script>
+
+    <!-- JAVASCRIPT DE VOZ -->
+    <script th:src="@{/js/voz.js}"></script>
+
+
+    <!-- FUNCIONES DE COMPROBANTES, BUSCADOR Y OBSERVACIONES -->
+    <script>
+
+        // DESCARGAR QR
+        function descargarQR(boton) {
+
+            const qr = boton.dataset.qr;
+            const codigo = boton.dataset.codigo;
+
+            const enlace = document.createElement("a");
+
+            enlace.href = "data:image/png;base64," + qr;
+            enlace.download = codigo + ".png";
+
+            document.body.appendChild(enlace);
+            enlace.click();
+            enlace.remove();
+        }
+
+
+        // COMPARTIR POR WHATSAPP
+        async function compartirWhatsApp(boton) {
+
+            const qr = boton.dataset.qr;
+            const nombre = boton.dataset.nombre;
+            const elementos = boton.dataset.elementos;
+            const fecha = boton.dataset.fecha;
+            const codigo = boton.dataset.codigo;
+
+            const mensaje =
+                "SIGRES - Comprobante de préstamo\n\n" +
+                "Nombre: " + nombre + "\n" +
+                "Elemento: " + elementos + "\n" +
+                "Fecha: " + fecha + "\n" +
+                "Código: " + codigo + "\n\n" +
+                "Conservá este código hasta devolver el elemento.";
+
+            try {
+
+                const respuesta = await fetch(
+                    "data:image/png;base64," + qr
+                );
+
+                const imagen = await respuesta.blob();
+
+                const archivo = new File(
+                    [imagen],
+                    codigo + ".png",
+                    { type: "image/png" }
+                );
+
+                if (
+                    navigator.share &&
+                    navigator.canShare &&
+                    navigator.canShare({ files: [archivo] })
+                ) {
+
+                    await navigator.share({
+                        title: "Comprobante SIGRES",
+                        text: mensaje,
+                        files: [archivo]
+                    });
+
+                } else {
+
+                    const url =
+                        "https://wa.me/?text=" +
+                        encodeURIComponent(mensaje);
+
+                    window.open(url, "_blank");
+
+                    alert(
+                        "WhatsApp se abrirá con los datos del préstamo. " +
+                        "Adjuntá también el QR descargado para enviar la imagen."
+                    );
+
+                }
+
+            } catch (error) {
+
+                if (error.name !== "AbortError") {
+                    alert("No se pudo compartir el comprobante.");
+                    console.error(error);
+                }
+
+            }
+        }
+
+
+        // IMPRIMIR COMPROBANTE
+        function imprimirComprobante(boton) {
+
+            const nombre = boton.dataset.nombre;
+            const elementos = boton.dataset.elementos;
+            const fecha = boton.dataset.fecha;
+            const codigo = boton.dataset.codigo;
+            const qr = boton.dataset.qr;
+
+            const ventana = window.open("", "_blank");
+
+            if (!ventana) {
+                alert("Permití las ventanas emergentes para imprimir.");
+                return;
+            }
+
+            ventana.document.write(`
+                <!DOCTYPE html>
+                <html lang="es">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>Comprobante SIGRES</title>
+
+                    <style>
+                        body {
+                            font-family: Arial, sans-serif;
+                            padding: 35px;
+                            color: #101C36;
+                        }
+
+                        .comprobante {
+                            max-width: 600px;
+                            margin: auto;
+                            padding: 30px;
+                            border: 2px solid #101C36;
+                            border-radius: 12px;
+                            text-align: center;
+                        }
+
+                        h1 { margin-bottom: 5px; }
+
+                        .datos {
+                            text-align: left;
+                            margin-top: 30px;
+                            line-height: 2;
+                        }
+
+                        img {
+                            width: 180px;
+                            height: 180px;
+                            margin-top: 20px;
+                        }
+
+                        .codigo {
+                            font-weight: bold;
+                            font-size: 18px;
+                        }
+
+                        .nota {
+                            margin-top: 25px;
+                            font-size: 12px;
+                        }
+
+                        @media print {
+                            body { padding: 0; }
+                        }
+                    </style>
+                </head>
+
+                <body>
+
+                    <div class="comprobante">
+
+                        <h1>SIGRES</h1>
+
+                        <p>Sistema de Gestión, Registro y Seguimiento</p>
+
+                        <hr>
+
+                        <h2>COMPROBANTE DE PRÉSTAMO</h2>
+
+                        <div class="datos">
+
+                            <p><strong>Nombre y apellido:</strong>
+                                ${escapeHTML(nombre)}</p>
+
+                            <p><strong>Elemento prestado:</strong>
+                                ${escapeHTML(elementos)}</p>
+
+                            <p><strong>Fecha del préstamo:</strong>
+                                ${escapeHTML(fecha)}</p>
+
+                        </div>
+
+                        <img
+                            src="data:image/png;base64,${qr}"
+                            alt="Código QR">
+
+                        <p class="codigo">${escapeHTML(codigo)}</p>
+
+                        <p class="nota">
+                            Conservar este comprobante hasta devolver
+                            el elemento prestado.
+                        </p>
+
+                    </div>
+
+                    <script>
+                        window.onload = function() {
+                            window.print();
+                        };
+                    <\/script>
+
+                </body>
+                </html>
+            `);
+
+            ventana.document.close();
+        }
+
+
+        // PROTEGER LOS DATOS DEL COMPROBANTE
+        function escapeHTML(texto) {
+
+            return String(texto).replace(/[&<>"']/g, function(caracter) {
+
+                const caracteres = {
+                    "&": "&amp;",
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    '"': "&quot;",
+                    "'": "&#39;"
+                };
+
+                return caracteres[caracter];
+
+            });
+        }
+
+
+        // ABRIR FORMULARIO DE OBSERVACION
+        function abrirObservacion(boton) {
+
+            const id = boton.dataset.id;
+            const nombre = boton.dataset.nombre;
+            const elementos = boton.dataset.elementos;
+
+            const formulario = document.getElementById("formObservacion");
+
+            formulario.action = "/registrar-observacion/" + id;
+
+            document.getElementById("datosPrestamoObservacion").textContent =
+                "Préstamo de " + nombre + " - Elemento: " + elementos;
+
+            formulario.reset();
+
+            document.getElementById("modalObservacion").style.display = "flex";
+        }
+
+
+        // CERRAR FORMULARIO DE OBSERVACION
+        function cerrarObservacion() {
+
+            document.getElementById("modalObservacion").style.display = "none";
+        }
+
+
+        // CERRAR AL HACER CLIC FUERA DEL FORMULARIO
+        document.getElementById("modalObservacion").addEventListener(
+            "click",
+            function(evento) {
+
+                if (evento.target === this) {
+                    cerrarObservacion();
+                }
+
+            }
+        );
+
+
+        // BUSCADOR Y FILTRO DE ESTADO
+        const buscador = document.getElementById("buscador");
+        const filtroEstado = document.getElementById("filtroEstado");
+        const resultadoBusqueda = document.getElementById("resultadoBusqueda");
+
+        function filtrarPrestamos() {
+
+            const texto = buscador.value.toLowerCase().trim();
+            const estadoSeleccionado = filtroEstado.value;
+
+            const filas = document.querySelectorAll(".fila-prestamo");
+
+            let cantidadVisibles = 0;
+
+            filas.forEach(function(fila) {
+
+                const contenido = fila.textContent.toLowerCase();
+
+                const estado = fila.cells[4]
+                    .textContent.trim().toUpperCase();
+
+                const coincideTexto = contenido.includes(texto);
+
+                const coincideEstado =
+                    estadoSeleccionado === "TODOS" ||
+                    estado === estadoSeleccionado;
+
+                if (coincideTexto && coincideEstado) {
+
+                    fila.style.display = "";
+                    cantidadVisibles++;
+
+                } else {
+
+                    fila.style.display = "none";
+
+                }
+
+            });
+
+            resultadoBusqueda.textContent =
+                "Préstamos encontrados: " + cantidadVisibles;
+        }
+
+        buscador.addEventListener("input", filtrarPrestamos);
+        filtroEstado.addEventListener("change", filtrarPrestamos);
+
+        filtrarPrestamos();
+
+    </script>
+
+</body>
+</html>

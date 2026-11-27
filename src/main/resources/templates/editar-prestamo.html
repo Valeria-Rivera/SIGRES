@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SIGRES | Editar préstamo</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+    <style>
+        .contenedor-edicion {
+            max-width: 650px;
+            margin: 45px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+        }
+
+        .contenedor-edicion h2 {
+            color: #19395f;
+            margin-bottom: 10px;
+        }
+
+        .contenedor-edicion p {
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .contenedor-edicion label {
+            display: block;
+            margin-top: 16px;
+            margin-bottom: 7px;
+            color: #19395f;
+            font-weight: bold;
+        }
+
+        .contenedor-edicion input,
+        .contenedor-edicion select,
+        .contenedor-edicion textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1dbea;
+            border-radius: 7px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        .contenedor-edicion textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .botones-edicion {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .boton-cancelar {
+            padding: 12px 18px;
+            background: #64748b;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            text-align: center;
+        }
+
+        .boton-guardar {
+            padding: 12px 18px;
+            background: #2879bd;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="encabezado">
+
+        <div class="marca">
+            <div class="logo">S</div>
+
+            <div>
+                <h1>SIGRES</h1>
+                <p>Sistema de Gestión, Registro y Seguimiento</p>
+            </div>
+        </div>
+
+        <div class="usuario">
+            Panel institucional
+        </div>
+
+    </header>
+
+    <main class="contenedor">
+
+        <section class="contenedor-edicion">
+
+            <h2>Editar préstamo</h2>
+
+            <p>
+                Corregí los datos del préstamo seleccionado.
+                El estado y el código QR se conservarán.
+            </p>
+
+            <form
+                th:action="@{/editar/{id}(id=${prestamo.id})}"
+                th:object="${prestamo}"
+                method="post">
+
+                <label for="nombreApellido">
+                    Nombre y apellido
+                </label>
+
+                <input
+                    type="text"
+                    id="nombreApellido"
+                    th:field="*{nombreApellido}"
+                    required>
+
+                <label for="tipoDestinatario">
+                    Destinatario
+                </label>
+
+                <select
+                    id="tipoDestinatario"
+                    th:field="*{tipoDestinatario}"
+                    required>
+
+                    <option value="Estudiante">Estudiante</option>
+                    <option value="Docente">Docente</option>
+
+                </select>
+
+                <label for="fechaPrestamo">
+                    Fecha del préstamo
+                </label>
+
+                <input
+                    type="date"
+                    id="fechaPrestamo"
+                    th:field="*{fechaPrestamo}"
+                    required>
+
+                <label for="elementos">
+                    Elemento o elementos
+                </label>
+
+                <textarea
+                    id="elementos"
+                    th:field="*{elementos}"
+                    required></textarea>
+
+                <div class="botones-edicion">
+
+                    <button
+                        type="submit"
+                        class="boton-guardar">
+                        Guardar cambios
+                    </button>
+
+                    <a
+                        th:href="@{/}"
+                        class="boton-cancelar">
+                        Cancelar
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

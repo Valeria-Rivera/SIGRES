@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SIGRES | Escáner QR</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+    <!-- Biblioteca para leer códigos QR con la cámara -->
+    <script src="https://unpkg.com/html5-qrcode"></script>
+
+    <style>
+        .contenedor-escaner {
+            max-width: 750px;
+            margin: 40px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.06);
+        }
+
+        .contenedor-escaner h2 {
+            color: #19395f;
+            margin-bottom: 10px;
+        }
+
+        .contenedor-escaner p {
+            color: #64748b;
+            margin-bottom: 20px;
+        }
+
+        #lectorQR {
+            width: 100%;
+            max-width: 450px;
+            margin: 20px auto;
+        }
+
+        .resultado-qr {
+            margin-top: 20px;
+            padding: 18px;
+            border-radius: 10px;
+            background: #f1f5f9;
+            display: none;
+        }
+
+        .resultado-qr h3 {
+            color: #19395f;
+        }
+
+        .boton-accion-qr {
+            padding: 12px 22px;
+            border: none;
+            border-radius: 8px;
+            background: #2476bd;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 8px;
+        }
+
+        .boton-accion-qr:hover {
+            background: #185b96;
+        }
+
+        .boton-volver {
+            display: inline-block;
+            margin-top: 20px;
+            color: #2476bd;
+            text-decoration: none;
+        }
+
+        .mensaje-qr {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="encabezado">
+        <div class="marca">
+            <div class="logo">S</div>
+            <div>
+                <h1>SIGRES</h1>
+                <p>Sistema de Gestión, Registro y Seguimiento</p>
+            </div>
+        </div>
+
+        <div class="usuario">
+            <span>Escáner institucional</span>
+        </div>
+    </header>
+
+    <main class="contenedor-escaner">
+
+        <h2>Escanear código QR</h2>
+
+        <p>
+            Apuntá la cámara al código QR del préstamo
+            para identificar el registro.
+        </p>
+
+        <div id="lectorQR"></div>
+
+        <p id="mensajeEscaner" class="mensaje-qr">
+            Esperando que se inicie la cámara...
+        </p>
+
+        <div id="resultadoQR" class="resultado-qr">
+
+            <h3>Préstamo identificado</h3>
+
+            <p id="codigoDetectado"></p>
+
+            <p>
+                ¿Confirmás que se devolvió el elemento?
+            </p>
+
+            <form th:action="@{/devolver-qr}" method="post" id="formDevolucionQR">
+
+                <input
+                    type="hidden"
+                    name="codigo"
+                    id="codigoQR">
+
+                <button type="submit" class="boton-accion-qr">
+                    Confirmar devolución
+                </button>
+
+            </form>
+
+            <button
+                type="button"
+                class="boton-accion-qr"
+                onclick="cancelarEscaneo()">
+                Cancelar
+            </button>
+
+        </div>
+
+        <a th:href="@{/}" class="boton-volver">
+            ← Volver al panel principal
+        </a>
+
+    </main>
+
+    <script>
+
+        let lectorQR;
+        let qrEncontrado = false;
+
+        function iniciarEscaner() {
+
+            if (!window.isSecureContext) {
+                document.getElementById("mensajeEscaner").textContent =
+                    "La cámara requiere HTTPS. Abrí https://IP-DE-LA-NOTEBOOK:8443/escaner";
+                return;
+            }
+
+            lectorQR = new Html5Qrcode("lectorQR");
+
+            const configuracion = {
+                fps: 10,
+                qrbox: function (ancho, alto) {
+                    const lado = Math.floor(Math.min(ancho, alto) * 0.7);
+                    return { width: lado, height: lado };
+                },
+                videoConstraints: {
+                    facingMode: "environment",
+                    width: { ideal: 1280 },
+                    height: { ideal: 720 }
+                }
+            };
+
+            lectorQR.start(
+                { facingMode: "environment" },
+                configuracion,
+                function (texto) {
+
+                    if (qrEncontrado) {
+                        return;
+                    }
+
+                    // Verificar que sea un código SIGRES
+                    if (!/^SIGRES-\d+$/.test(texto)) {
+                        document.getElementById("mensajeEscaner").textContent =
+                            "El código no pertenece a un préstamo SIGRES.";
+                        return;
+                    }
+
+                    qrEncontrado = true;
+
+                    lectorQR.pause(true);
+
+                    document.getElementById("codigoQR").value = texto;
+
+                    document.getElementById("codigoDetectado").textContent =
+                        "Código identificado: " + texto;
+
+                    document.getElementById("resultadoQR").style.display = "block";
+
+                    document.getElementById("mensajeEscaner").textContent =
+                        "¡Código QR reconocido correctamente!";
+
+                },
+                function () {
+                    // Ignorar lecturas parciales mientras se busca el QR.
+                }
+            ).catch(function (error) {
+
+                document.getElementById("mensajeEscaner").textContent =
+                    "No se pudo iniciar la cámara. Revisá los permisos del navegador.";
+
+                console.error(error);
+
+            });
+        }
+
+        function cancelarEscaneo() {
+
+            document.getElementById("resultadoQR").style.display = "none";
+
+            qrEncontrado = false;
+
+            lectorQR.resume();
+
+            document.getElementById("mensajeEscaner").textContent =
+                "Podés escanear otro código QR.";
+        }
+
+        document.getElementById("formDevolucionQR").addEventListener(
+            "submit",
+            function (evento) {
+
+                if (!confirm("¿Confirmás la devolución de este préstamo?")) {
+                    evento.preventDefault();
+                }
+
+            }
+        );
+
+        iniciarEscaner();
+
+    </script>
+
+</body>
+</html>
